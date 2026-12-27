@@ -1054,7 +1054,7 @@ const DEF={
   consent:false,format:'modern',accent:'#7dd3fc',accent2:'#c084fc',radius:20,blur:16,anim:'spring',
   themeMode:'dark',font:'system',uiScale:100,panelLayout:'center',
   bgType:'aurora',bgUrl:'',bgZoom:100,bgPosX:50,bgPosY:50,fxMode:'none',
-  hide:['ads','footer'],tabOrder:Object.keys(TAB_META),dockOrder:['design','gallery','templates','titles','profile'],
+  hide:['ads','footer'],tabOrder:Object.keys(TAB_META),dockOrder:[],
   galCat:'Все',galSort:'Умная',favs:[],wpFavs:[],templates:DEFAULT_TEMPLATES,premium:false,
   nick:'',hardware:null,level:1,xp:0,balance:100,ownedTitles:[],equippedTitle:'',customTitles:[],caseLog:[],
   remote:{},broadcastSeen:[],apiBase:API_BASE,imgbbKey:IMGBB_KEY,videoHost:'',tgToken:'',tgChat:'',
@@ -1069,7 +1069,7 @@ S.stats=Object.assign({},DEF.stats,S.stats||{});S.modStats=Object.assign({},DEF.
 S.remote=S.remote&&typeof S.remote==='object'?S.remote:{};S.widgets=Object.assign({},DEF.widgets,S.widgets||{});
 S.templates=Array.isArray(S.templates)&&S.templates.length?S.templates:DEFAULT_TEMPLATES.map(t=>({...t}));
 S.tabOrder=(Array.isArray(S.tabOrder)?S.tabOrder:DEF.tabOrder).filter(t=>TAB_META[t]);Object.keys(TAB_META).forEach(t=>{if(!S.tabOrder.includes(t))S.tabOrder.push(t);});
-S.dockOrder=(Array.isArray(S.dockOrder)?S.dockOrder:DEF.dockOrder).filter(t=>TAB_META[t]);
+S.dockOrder=[];
 const save=()=>{const o=S.open;S.open=false;try{gmSet('state',S);}finally{S.open=o;}};
 const TEAM={unlocked:false,token:'',clicks:0,last:0,errors:[],bugs:[],status:null};
 window.addEventListener('error',e=>{TEAM.errors.unshift({t:new Date().toLocaleTimeString('ru-RU'),m:String(e.message||'').slice(0,200)});TEAM.errors=TEAM.errors.slice(0,20);});
@@ -1270,11 +1270,11 @@ function build(){
       <div class="bcf-search"><input id="bcf-find" placeholder="Поиск настроек..."></div>
       <button class="bcf-btn ghost" data-act="close" title="Закрыть">✕</button></div>
     <div id="bcf-nav"></div><div id="bcf-body"></div></div>
-  <div id="bcf-dock" class="bcf-glass"></div>
   <div id="bcf-modal"><div class="bcf-box bcf-glass" id="bcf-modal-box"></div></div>
   <div id="bcf-toasts"></div>
   <div id="bcf-ban"><div class="bcf-box bcf-glass" style="max-width:420px;text-align:center;padding:24px"></div></div>`;
   (document.body||document.documentElement).appendChild(root);
+  $('#bcf-launch').title='Меню BR Custom Forum';
   $('#bcf-launch').style.cssText='position:fixed;right:14px;bottom:78px;z-index:2147482960;width:44px;height:44px;border-radius:14px;font-size:19px;display:grid;place-items:center;box-shadow:0 10px 28px #0008';
   $('#bcf-launch').onclick=()=>toggle(true);
   root.addEventListener('pointermove',e=>{const g=e.target.closest('.bcf-glass');if(!g)return;const r=g.getBoundingClientRect();g.style.setProperty('--bcf-mx',(e.clientX-r.left)+'px');g.style.setProperty('--bcf-my',(e.clientY-r.top)+'px');});
@@ -1291,7 +1291,6 @@ function render(){
   $('#bcf-nav').innerHTML=S.tabOrder.filter(id=>TAB_META[id]&&(id!=='team'||TEAM.unlocked)&&(id!=='mod'||canMod())).map(id=>{
     const t=TAB_META[id];return `<button class="bcf-navitem ${S.tab===id?'active':''}" data-act="tab" data-v="${id}"><i>${t.icon}</i><span>${esc(t.name)}</span></button>`;
   }).join('');
-  $('#bcf-dock').innerHTML=S.dockOrder.map(id=>{const t=TAB_META[id];return t?`<button class="bcf-dockbtn ${S.tab===id?'active':''}" data-act="tab" data-v="${id}" title="${esc(t.name)}">${t.icon}</button>`:'';}).join('')+'<button class="bcf-dockbtn" data-act="toggle" title="Открыть/закрыть">💎</button>';
   $('#bcf-body').innerHTML=(TABS[S.tab]||TABS.design)();
 }
 function modal(html){$('#bcf-modal-box').innerHTML=html;$('#bcf-modal').classList.add('show');}
