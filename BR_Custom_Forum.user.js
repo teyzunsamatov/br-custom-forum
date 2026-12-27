@@ -11,7 +11,7 @@
 // @grant        GM_xmlhttpRequest
 // @connect      api.imgbb.com
 // @connect      speller.yandex.net
-// @connect      admins.teyzunsamatov.workers.dev
+// @connect      br-custom-forum.teyzunsamatov.workers.dev
 // @connect      *
 // @icon         data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%237dd3fc'/%3E%3Cstop offset='1' stop-color='%23c084fc'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='%230b1020'/%3E%3Cpath d='M32 8 54 32 32 56 10 32Z' fill='url(%23g)'/%3E%3C/svg%3E
 // @run-at       document-start
@@ -22,7 +22,7 @@
 (function () {
 'use strict';
 const APP = 'BR Custom Forum', VER = '5.0.0', PFX = 'bcf_';
-const API_BASE = 'https://admins.teyzunsamatov.workers.dev';
+const API_BASE = 'https://br-custom-forum.teyzunsamatov.workers.dev';
 const REPORT_URL = API_BASE + '/api/bcf/alert';
 const IMGBB_KEY = 'd687c97b04cbb22bd1f57ad2ce5d60b0', IMGBB_URL = 'https://api.imgbb.com/1/upload';
 const GUARD_ATTR = 'data-br-custom-forum-active', GUARD_TOKEN = 'BR-CUSTOM-FORUM-GUARD-v1';
