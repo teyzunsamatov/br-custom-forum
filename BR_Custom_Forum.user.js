@@ -27,7 +27,22 @@ const API_BASE = 'https://br-custom-forum.teyzunsamatov.workers.dev';
 const REPORT_URL = API_BASE + '/api/bcf/alert';
 const IMGBB_KEY = 'd687c97b04cbb22bd1f57ad2ce5d60b0', IMGBB_URL = 'https://api.imgbb.com/1/upload';
 const GUARD_ATTR = 'data-br-custom-forum-owner-6564808901', GUARD_TOKEN = 'BRCF-OWNER-SIG-6564808901-V7';
-const BCF_WALLPAPERS = {};
+/* Оригинальные обои BR Custom Forum: генерируются локально в SVG, без внешних ссылок. */
+const WALL=(c1,c2,glow,accent,seed)=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720">'+
+  '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+c1+'"/><stop offset="1" stop-color="'+c2+'"/></linearGradient>'+
+  '<radialGradient id="r" cx="'+(18+(seed*17)%64)+'%" cy="'+(18+(seed*23)%62)+'%" r="58%"><stop offset="0" stop-color="'+glow+'" stop-opacity=".68"/><stop offset="1" stop-color="'+glow+'" stop-opacity="0"/></radialGradient>'+
+  '<linearGradient id="s" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="'+accent+'" stop-opacity="0"/><stop offset=".5" stop-color="'+accent+'" stop-opacity=".6"/><stop offset="1" stop-color="'+accent+'" stop-opacity="0"/></linearGradient></defs>'+
+  '<rect width="1280" height="720" fill="url(#g)"/><rect width="1280" height="720" fill="url(#r)"/>'+
+  Array.from({length:9},(_,i)=>'<path d="M0 '+((i*91+seed*13)%720)+' Q 640 '+(((i*73+seed*29)%560)-70)+' 1280 '+((i*85+seed*7)%720)+'" fill="none" stroke="url(#s)" stroke-width="'+(1+(i+seed)%3)+'" opacity=".45"/>').join('')+
+  Array.from({length:20},(_,i)=>'<circle cx="'+((i*97+seed*41)%1280)+'" cy="'+((i*61+seed*17)%720)+'" r="'+(2+(i+seed)%5)+'" fill="'+accent+'" opacity="'+(.14+((i+seed)%4)*.1)+'"/>').join('')+
+  '</svg>');
+const BCF_WALLPAPERS={
+  'Obsidian':[WALL('#070910','#1a1d2e','#ff3b5c','#f5c451',1),WALL('#090b14','#231528','#f5c451','#ff3b5c',2),WALL('#060910','#141d2c','#5ce1e6','#ff3b5c',3),WALL('#0b0a12','#2a1626','#ff3b5c','#5ce1e6',4)],
+  'Неон':[WALL('#050b18','#0d2740','#5ce1e6','#c084fc',11),WALL('#07091a','#1b1240','#a855f7','#38bdf8',12),WALL('#04121c','#0e3340','#2dd4bf','#f472b6',13),WALL('#0a0818','#241048','#ec4899','#5ce1e6',14)],
+  'Аврора':[WALL('#041018','#0f2d35','#34d399','#38bdf8',21),WALL('#06131f','#122e48','#60a5fa','#34d399',22),WALL('#07121a','#1a3340','#2dd4bf','#a78bfa',23),WALL('#050e1a','#0e2540','#5ce1e6','#fde047',24)],
+  'Золото':[WALL('#0b0a08','#231c10','#f5c451','#ff3b5c',31),WALL('#0d0c0a','#2a1d12','#fbbf24','#5ce1e6',32),WALL('#090a0e','#201a14','#f59e0b','#fde047',33),WALL('#0c090c','#2b1520','#ff3b5c','#f5c451',34)]
+};
 function fnv(s){let h=2166136261;for(let i=0;i<String(s).length;i++){h^=String(s).charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(16);}
 /* Собственная защита владельца: подпись, метка в DOM и контроль целостности. */
 (function ownerGuard(){
@@ -384,9 +399,11 @@ TABS.design=()=>`<div class="bcf-title">🎭 ДИЗАЙН <span><button class="b
   <div class="bcf-card"><h3>Блум / фон</h3><div class="bcf-grid2"><label>Тип <select class="bcf-select" data-bind="bgType">${[['aurora','Аврора'],['mesh','Mesh'],['solid','Однотонный'],['image','Своё фото']].map(([v,n])=>`<option value="${v}" ${S.bgType===v?'selected':''}>${n}</option>`).join('')}</select></label>
     <label>URL фона <input class="bcf-input" data-bind="bgUrl" value="${esc(S.bgUrl)}" placeholder="https://..."></label></div></div>`;
 TABS.gallery=()=>{
-  return `<div class="bcf-title">🖼 СВОИ ОБОИ</div>
-  <div class="bcf-card"><h3>Загрузить своё фото</h3><p class="bcf-muted">Встроенная галерея чужих изображений удалена. Используйте только собственные изображения — загрузите файл или укажите свой URL в разделе «Дизайн».</p>
-  <div class="bcf-row" style="margin-top:10px"><button class="bcf-btn" data-act="pick-bg">📤 Загрузить своё фото</button></div></div>`;
+  const cats=Object.keys(BCF_WALLPAPERS||{}),imgs=galleryImages().slice(0,80);
+  return `<div class="bcf-title">🖼 СВОИ ОБОИ <span><button class="bcf-btn ghost" data-act="rand-wall">🎲 Случайные</button> <button class="bcf-btn ghost" data-act="pick-bg">📤 Загрузить</button></span></div>
+  <div class="bcf-card"><p class="bcf-muted">Оригинальные обои BR Custom Forum. Можно также загрузить собственное фото.</p></div>
+  <div class="bcf-cats">${['Все',...cats].map(c=>`<button class="${(S.galCat||'Все')===c?'active':''}" data-act="gal-cat" data-v="${esc(c)}">${esc(c)} (${c==='Все'?imgs.length:(BCF_WALLPAPERS[c]||[]).length})</button>`).join('')}</div>
+  <div class="bcf-wallgrid">${imgs.map(u=>`<div class="bcf-wall" data-act="wall-pick" data-v="${esc(u)}"><img src="${esc(u)}" loading="lazy" decoding="async"><button class="bcf-fav ${(S.wpFavs||[]).includes(u)?'on':''}" data-act="wall-fav" data-v="${esc(u)}">${(S.wpFavs||[]).includes(u)?'♥':'♡'}</button></div>`).join('')}</div>`;
 };
 TABS.templates=()=>{
   const cats=[...new Set(S.templates.map(t=>t.cat||'Общие'))];
@@ -468,7 +485,7 @@ function handle(el,e){
   if(act==='rand-style'){const k=Object.keys(FORMATS)[Math.floor(Math.random()*4)];return handle({dataset:{act:'format',v:k}});}
   if(act==='gal-sort'){S.galSort=arg;save();render();return;}
   if(act==='gal-cat'){S.galCat=arg;save();render();return;}
-  if(act==='rand-wall'){toast('Используйте загрузку своих обоев');return;}
+  if(act==='rand-wall'){const all=Object.values(BCF_WALLPAPERS||{}).flat(),u=all[Math.floor(Math.random()*all.length)];if(u){S.bgUrl=u;S.bgType='image';applyStyle();save();toast('🎲 Обои применены');}return;}
   if(act==='wall-pick'){S.bgUrl=arg;S.bgType='image';applyStyle();save();toast('Обои применены');return;}
   if(act==='wall-fav'){e.stopPropagation();S.wpFavs=S.wpFavs||[];S.wpFavs=S.wpFavs.includes(arg)?S.wpFavs.filter(x=>x!==arg):[arg,...S.wpFavs].slice(0,300);save();render();return;}
   if(act==='pick-bg'){S.tab='design';render();toast('Загрузите фото через ImgBB во вкладке «Дизайн»');return;}
