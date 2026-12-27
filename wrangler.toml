@@ -1,0 +1,10 @@
+name = "br-custom-forum"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+
+[[kv_namespaces]]
+binding = "BCF_KV"
+id = "PASTE_YOUR_KV_NAMESPACE_ID"
+
+[vars]
+OWNER_ID = "6564808901"
